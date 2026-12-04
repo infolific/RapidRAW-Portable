@@ -1,3 +1,5 @@
+> **RapidRAW-Portable:** this is a Windows-only portable fork of [RapidRAW](https://github.com/CyberTimon/RapidRAW) by Timon Käch. See [FORK.md](FORK.md) for what's different and [BUILDING.md](BUILDING.md) to build it. Everything below is the original project's README.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/CyberTimon/RapidRAW/assets/.github/assets/editor.jpg" alt="RapidRAW Editor">
 </p>

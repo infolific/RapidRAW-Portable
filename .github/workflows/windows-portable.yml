@@ -1,0 +1,75 @@
+# Builds a portable Windows x64 folder (no installer) and uploads it as a zip.
+# Manual only: open the Actions tab, pick "Windows portable build", click "Run workflow".
+name: Windows portable build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      # Same setup as upstream CI. rustup then switches to the version pinned in
+      # src-tauri/rust-toolchain.toml when the build runs in that folder.
+      - name: Install Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ''
+          cache: false
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: windows-portable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # --no-bundle: compile the app only, skip the NSIS/MSI installers.
+      # src-tauri/build.rs downloads onnxruntime.dll and FFmpeg into src-tauri/resources.
+      - name: Build (no installer)
+        run: npm run tauri build -- --no-bundle
+
+      - name: Assemble portable folder
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          $name = "RapidRAW-Portable_v${version}_${sha}_windows_x64"
+          $out = Join-Path "portable" $name
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+          Copy-Item src-tauri/target/release/RapidRAW.exe $out
+          Copy-Item -Recurse src-tauri/resources (Join-Path $out "resources")
+          Copy-Item -Recurse src-tauri/lensfun_db (Join-Path $out "lensfun_db")
+          Copy-Item LICENSE $out
+          Copy-Item FORK.md $out
+
+          if (-not (Test-Path (Join-Path $out "resources/onnxruntime.dll"))) {
+            throw "onnxruntime.dll is missing from resources; AI features would not work."
+          }
+
+          "PORTABLE_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Get-ChildItem -Recurse $out | Select-Object FullName, Length | Format-Table -AutoSize
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.PORTABLE_NAME }}
+          path: portable/
+          retention-days: 14
+          if-no-files-found: error
