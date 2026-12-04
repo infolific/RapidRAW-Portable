@@ -8,7 +8,7 @@ All credit for RapidRAW itself goes to the original author and contributors. Thi
 
 - **Portable:** run from a folder and keep all settings, models, caches and logs inside that folder. System-level dependencies (GPU drivers, the Windows WebView2 runtime) are still expected to be installed.
 - **Editing only:** photo management is handled by a separate DAM. The library features stay in the code but aren't a focus.
-- **Later:** a simplified, photo-editor-style layer for AI upscale, denoise, sharpen and texture, possibly backed by ComfyUI.
+- **Nothing else planned:** no other features are planned until portable mode works.
 
 ## Status
 
