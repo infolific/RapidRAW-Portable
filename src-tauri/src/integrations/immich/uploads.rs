@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use once_cell::sync::Lazy;
 use serde_json::json;
 use std::collections::HashMap;
@@ -47,7 +48,7 @@ pub fn prepare_export(
     session(app_handle)?;
     let root = app_handle
         .path()
-        .app_cache_dir()
+        .portable_cache_dir()
         .map_err(|e| e.to_string())?
         .join("immich-exports");
     let mut targets = EXPORT_TARGETS.lock().unwrap();

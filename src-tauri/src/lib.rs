@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 #[cfg(not(all(target_os = "windows", target_arch = "aarch64")))]
 use mimalloc::MiMalloc;
 
@@ -266,7 +267,7 @@ pub fn run() {
                 crate::integrations::immich::start(&app_handle);
             }
 
-            if let Ok(cache_dir) = app_handle.path().app_cache_dir() {
+            if let Ok(cache_dir) = app_handle.path().portable_cache_dir() {
                 crate::ai::denoise::initialize_cache_dir(&cache_dir);
                 crate::ai::upscale::initialize_cache_dir(&cache_dir);
                 crate::effects::maps::initialize_cache_dir(cache_dir.clone());
@@ -283,7 +284,7 @@ pub fn run() {
                 });
             }
 
-            if let Ok(config_dir) = app_handle.path().app_config_dir() {
+            if let Ok(config_dir) = app_handle.path().portable_config_dir() {
                 let _ = std::fs::remove_file(config_dir.join(".gpu_init_crash_flag"));
             }
 
@@ -410,8 +411,10 @@ pub fn run() {
 
             #[cfg_attr(target_os = "android", allow(unused_mut))]
             let mut window_builder =
-                tauri::WebviewWindowBuilder::from_config(app.handle(), &main_window_cfg)
-                    .unwrap();
+                crate::app::paths::apply_webview_data_dir(
+                    tauri::WebviewWindowBuilder::from_config(app.handle(), &main_window_cfg)
+                        .unwrap(),
+                );
 
             #[cfg(not(target_os = "android"))]
             {

@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -31,7 +32,7 @@ pub fn gpu_identity(adapter: &str) -> String {
 }
 
 fn data_file(name: &str) -> Option<PathBuf> {
-    Some(app_handle()?.path().app_data_dir().ok()?.join(name))
+    Some(app_handle()?.path().portable_data_dir().ok()?.join(name))
 }
 
 pub fn load_record<T: DeserializeOwned>(name: &str) -> Option<T> {

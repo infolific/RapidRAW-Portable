@@ -522,11 +522,11 @@ pub async fn open_viewer_window(title: String, app_handle: AppHandle) -> Result<
 
     #[cfg(not(target_os = "android"))]
     {
-        let window = tauri::WebviewWindowBuilder::new(
+        let window = crate::app::paths::apply_webview_data_dir(tauri::WebviewWindowBuilder::new(
             &app_handle,
             VIEWER_LABEL,
             tauri::WebviewUrl::App("index.html".into()),
-        )
+        ))
         .title(title)
         .transparent(true)
         .decorations(true)

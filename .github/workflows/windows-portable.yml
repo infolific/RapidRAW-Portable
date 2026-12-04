@@ -59,6 +59,14 @@ jobs:
           Copy-Item LICENSE $out
           Copy-Item FORK.md $out
 
+          # portable.ini switches on portable mode (see src-tauri/src/app/paths.rs):
+          # settings, models, caches, logs and WebView2 data stay in this folder.
+          @(
+            "; RapidRAW-Portable: while this file sits next to RapidRAW.exe, the app keeps"
+            "; its settings, AI models, caches, logs and WebView2 data in this folder."
+            "; Delete this file to use the normal Windows AppData folders instead."
+          ) | Set-Content -Path (Join-Path $out "portable.ini") -Encoding utf8
+
           if (-not (Test-Path (Join-Path $out "resources/onnxruntime.dll"))) {
             throw "onnxruntime.dll is missing from resources; AI features would not work."
           }
