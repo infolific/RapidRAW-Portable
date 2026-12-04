@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
@@ -1047,7 +1048,7 @@ impl Default for AppSettings {
 pub fn get_settings_path(app_handle: &AppHandle) -> Result<PathBuf, String> {
     let settings_dir = app_handle
         .path()
-        .app_data_dir()
+        .portable_data_dir()
         .map_err(|e| e.to_string())?;
 
     if !settings_dir.exists() {

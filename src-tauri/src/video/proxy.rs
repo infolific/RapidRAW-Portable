@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -91,7 +92,7 @@ pub fn cache_root_in(cache_dir: &Path) -> PathBuf {
 
 pub fn cache_root(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
-        .app_cache_dir()
+        .portable_cache_dir()
         .map(|dir| cache_root_in(&dir))
         .map_err(|e| e.to_string())
 }

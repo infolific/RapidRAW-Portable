@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use crate::app::settings::load_settings;
 use crate::library::file_ops::{is_cloud_placeholder, write_file_atomic};
 use crate::library::listing::{ImageFile, assign_group_ids, build_image_file, modified_secs};
@@ -33,7 +34,7 @@ pub enum AlbumItem {
 fn get_albums_path(app_handle: &AppHandle) -> Result<PathBuf, String> {
     let data_dir = app_handle
         .path()
-        .app_data_dir()
+        .portable_data_dir()
         .map_err(|e| e.to_string())?;
     let albums_dir = data_dir.join("albums");
     if !albums_dir.exists() {

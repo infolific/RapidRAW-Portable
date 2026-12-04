@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
@@ -626,7 +627,7 @@ pub fn prioritize(app_handle: &AppHandle, path: &str) {
 }
 
 pub fn start_worker(app_handle: AppHandle) {
-    if let Ok(dir) = app_handle.path().app_data_dir() {
+    if let Ok(dir) = app_handle.path().portable_data_dir() {
         let _ = fs::create_dir_all(&dir);
         let journal_path = dir.join(JOURNAL_FILE);
         let journal: Journal = fs::read(&journal_path)
