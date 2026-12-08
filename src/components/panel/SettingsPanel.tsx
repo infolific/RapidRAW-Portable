@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore } from 'react';
 import {
   ArrowLeft,
   Cloud,
@@ -25,6 +25,7 @@ import {
   Move,
   MousePointerClick,
   ArrowBigUp,
+  RotateCcw,
 } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -47,13 +48,15 @@ import { useTranslation } from 'react-i18next';
 import { Invokes } from '../../types/invokes';
 import {
   formatCombo,
-  formatKeyCode,
+  formatPhysicalKeyCode,
   getDefaultCombo,
   KeybindDefinition,
   keybindContext,
+  keyboardLayout,
   KEYBIND_DEFINITIONS,
   KEYBIND_SECTIONS,
   normalizeCombo,
+  subscribeKeyboardLayout,
 } from '../../utils/keyboardUtils';
 import { DEFAULT_SPEED_EDIT_ADJUSTMENTS, SPEED_EDIT_ADJUSTMENTS } from '../../utils/adjustments';
 import Text from '../ui/Text';
@@ -185,12 +188,12 @@ const KeybindRow = ({
   useEffect(() => {
     if (!recording) return;
     const handler = (e: KeyboardEvent) => {
+      e.preventDefault();
       if (e.key === 'Escape') {
-        onSave(def.action, []);
+        e.stopImmediatePropagation();
         onStartRecording('');
         return;
       }
-      e.preventDefault();
       const parts = normalizeCombo(e, osPlatform);
       if (parts.length > 0 && !['ctrl', 'shift', 'alt'].includes(parts[parts.length - 1])) {
         onSave(def.action, parts);
@@ -199,18 +202,39 @@ const KeybindRow = ({
     };
     window.addEventListener('keydown', handler, { capture: true });
     return () => window.removeEventListener('keydown', handler, { capture: true });
-  }, [recording, def.action, onSave, onStartRecording]);
+  }, [recording, def.action, onSave, onStartRecording, osPlatform]);
 
-  const displayCombo =
-    currentCombo !== undefined ? (currentCombo.length ? currentCombo : null) : getDefaultCombo(def, osPlatform);
+  const defaultCombo = getDefaultCombo(def, osPlatform);
+  const displayCombo = currentCombo ?? defaultCombo;
+  const isAssigned = displayCombo.length > 0;
+  const actionLabel = recording
+    ? t('contextMenus.editor.cancel')
+    : isAssigned
+      ? t('settings.data.clear')
+      : t('settings.controls.speedEdit.keys.reset');
 
   return (
-    <div className="flex justify-between items-center py-2">
+    <div className="group/keybind-row flex justify-between items-center py-2">
       <Text variant={TextVariants.label}>
         <TooltipLabel tooltip={def.tooltip && t(def.tooltip)}>{t(def.description as any)}</TooltipLabel>
       </Text>
       <div className="flex items-center gap-1">
         {isConflicting && <span className="text-yellow-400 text-xs">⚠</span>}
+        <button
+          aria-label={actionLabel}
+          className={clsx(
+            'flex h-7 w-7 shrink-0 items-center justify-center rounded text-text-secondary hover:bg-surface hover:text-text-primary',
+            !recording && isAssigned && 'invisible group-hover/keybind-row:visible',
+          )}
+          onClick={() => {
+            if (recording) onStartRecording('');
+            else onSave(def.action, isAssigned ? [] : defaultCombo);
+          }}
+          data-tooltip={actionLabel}
+          type="button"
+        >
+          {recording ? <X size={14} /> : isAssigned ? <Trash2 size={14} /> : <RotateCcw size={14} />}
+        </button>
         <button onClick={() => onStartRecording(def.action)} className="flex items-center gap-1 flex-wrap shrink-0">
           {recording ? (
             <Text
@@ -230,7 +254,7 @@ const KeybindRow = ({
               weight={TextWeights.semibold}
               className={`px-2 py-1 font-sans bg-bg-primary border rounded-md cursor-pointer hover:border-accent transition-colors ${isConflicting ? 'border-yellow-400' : 'border-border-color'}`}
             >
-              {displayCombo ? (
+              {isAssigned ? (
                 formatCombo(displayCombo, osPlatform)
               ) : (
                 <span className="text-text-secondary italic">{t('settings.controls.notAssigned')}</span>
@@ -326,6 +350,7 @@ interface SpeedEditKeyProps {
 }
 
 const SpeedEditKey = ({ code, label, osPlatform }: SpeedEditKeyProps) => {
+  useSyncExternalStore(subscribeKeyboardLayout, keyboardLayout);
   const isHold = code === 'KeyW';
   return (
     <kbd
@@ -336,7 +361,7 @@ const SpeedEditKey = ({ code, label, osPlatform }: SpeedEditKeyProps) => {
         !label && 'border-dashed border-border-color text-text-secondary opacity-40',
       )}
     >
-      <span className="text-sm font-semibold leading-none">{formatKeyCode(code, osPlatform)}</span>
+      <span className="text-sm font-semibold leading-none">{formatPhysicalKeyCode(code, osPlatform)}</span>
       {label && (
         <span className={clsx('text-[9px] leading-tight', isHold ? 'text-button-text/80' : 'text-text-secondary')}>
           {label}
@@ -346,11 +371,14 @@ const SpeedEditKey = ({ code, label, osPlatform }: SpeedEditKeyProps) => {
   );
 };
 
-const MiniKey = ({ code, osPlatform }: { code: string; osPlatform: string }) => (
-  <kbd className="px-1.5 py-0.5 rounded-sm border border-border-color bg-bg-primary font-sans text-[10px] font-semibold">
-    {formatKeyCode(code, osPlatform)}
-  </kbd>
-);
+const MiniKey = ({ code, osPlatform }: { code: string; osPlatform: string }) => {
+  useSyncExternalStore(subscribeKeyboardLayout, keyboardLayout);
+  return (
+    <kbd className="px-1.5 py-0.5 rounded-sm border border-border-color bg-bg-primary font-sans text-[10px] font-semibold">
+      {formatPhysicalKeyCode(code, osPlatform)}
+    </kbd>
+  );
+};
 
 interface AiProviderSwitchProps {
   selectedProvider: string;
@@ -585,6 +613,7 @@ const THANKS_CREDITS: Array<{ name: string; url: string; description: ParseKeys 
     description: 'settings.thanks.list.depth',
   },
   { name: 'nind-denoise', url: 'https://github.com/trougnouf/nind-denoise', description: 'settings.thanks.list.nind' },
+  { name: 'FFTformer', url: 'https://github.com/kkkls/FFTformer', description: 'settings.thanks.list.fftformer' },
   {
     name: '2xBHI_small_span_pretrain',
     url: 'https://github.com/Phhofm/models/releases/tag/2xBHI_small_span_pretrain',
@@ -1132,6 +1161,7 @@ export default function SettingsPanel({
                             { value: 'pl', label: 'Polski' },
                             { value: 'pt', label: 'Português' },
                             { value: 'sv', label: 'Svenska' },
+                            { value: 'vi', label: 'Tiếng Việt' },
                             { value: 'ru', label: 'Русский' },
                             { value: 'uk', label: 'Українська' },
                             { value: 'ja', label: '日本語' },
@@ -1263,6 +1293,18 @@ export default function SettingsPanel({
                           checked={appSettings?.hideCollapsedPanels ?? false}
                           id="hide-collapsed-panels-toggle"
                           onChange={(checked) => onSettingsChange({ ...appSettings, hideCollapsedPanels: checked })}
+                        />
+                      </SettingItem>
+
+                      <SettingItem
+                        inline
+                        label={t('settings.general.checkForUpdates')}
+                        description={t('settings.general.checkForUpdatesDesc')}
+                      >
+                        <Switch
+                          checked={appSettings?.checkForUpdates ?? true}
+                          id="check-for-updates-toggle"
+                          onChange={(checked) => onSettingsChange({ ...appSettings, checkForUpdates: checked })}
                         />
                       </SettingItem>
 
