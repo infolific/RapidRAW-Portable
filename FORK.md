@@ -14,7 +14,7 @@ All credit for RapidRAW itself goes to the original author and contributors. Thi
 
 | Item | State |
 |---|---|
-| Based on | upstream `v1.7.2` |
+| Based on | upstream `v1.7.3` |
 | Windows x64 portable build workflow | added (manual trigger) |
 | Portable mode (settings in the app folder) | **not yet**: the app still uses `%APPDATA%` / `%LOCALAPPDATA%` |
 | Own app identifier | not yet: shares `io.github.CyberTimon.RapidRAW` with the official app |
@@ -26,5 +26,5 @@ All credit for RapidRAW itself goes to the original author and contributors. Thi
 
 ## Known quirks
 
-- The app checks the **official** RapidRAW releases for updates and may say a newer version is available. That refers to upstream, not this fork.
+- The app checks the **official** RapidRAW releases for updates and may say a newer version is available. That refers to upstream, not this fork. Since v1.7.3 the check can be turned off in Settings → General.
 - Until portable mode exists, this build and an installed official RapidRAW share the same settings folder.

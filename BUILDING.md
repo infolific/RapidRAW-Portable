@@ -11,7 +11,7 @@
 Artifacts are kept for 14 days. The download is a zip containing a folder:
 
 ```
-RapidRAW-Portable_v1.7.2_xxxxxxx_windows_x64\
+RapidRAW-Portable_v1.7.3_xxxxxxx_windows_x64\
   RapidRAW.exe
   resources\        (onnxruntime.dll, FFmpeg, film LUTs, licenses)
   lensfun_db\       (lens correction profiles)
