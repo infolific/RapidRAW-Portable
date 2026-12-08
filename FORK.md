@@ -14,7 +14,7 @@ All credit for RapidRAW itself goes to the original author and contributors. Thi
 
 | Item | State |
 |---|---|
-| Based on | upstream `v1.7.2` |
+| Based on | upstream `v1.7.3` |
 | Windows x64 portable build workflow | added (manual trigger); baseline build of unmodified v1.7.2 confirmed working on an AMD RX 7900 XTX |
 | Portable mode (settings in the app folder) | implemented, **not yet verified** on Windows |
 | Own app identifier | `io.github.infolific.RapidRAWPortable` (separate from the official app) |
@@ -51,5 +51,5 @@ Still written outside the folder (known, not fixable without patching third-part
 
 ## Known quirks
 
-- The app checks the **official** RapidRAW releases for updates and may say a newer version is available. That refers to upstream, not this fork.
+- The app checks the **official** RapidRAW releases for updates and may say a newer version is available. That refers to upstream, not this fork. Since v1.7.3 the check can be turned off in Settings → General.
 - Because the identifier changed, settings from the official RapidRAW (or from the baseline build) are not carried over.
