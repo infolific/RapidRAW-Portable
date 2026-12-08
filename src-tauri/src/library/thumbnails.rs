@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use crate::app::settings::{AppSettings, load_settings};
 use crate::app::state::{AppState, ThumbnailSource};
 use crate::decode::as_shot::as_shot;
@@ -60,7 +61,7 @@ pub fn cancel_thumbnail_generation(
 pub fn resolve_thumbnail_cache_dir(app_handle: &AppHandle) -> std::result::Result<PathBuf, String> {
     let cache_dir = app_handle
         .path()
-        .app_cache_dir()
+        .portable_cache_dir()
         .map_err(|e| e.to_string())?;
     let thumb_cache_dir = cache_dir.join("thumbnails");
     if !thumb_cache_dir.exists() {
@@ -1100,7 +1101,7 @@ pub fn emit_thumbnail_generated(
 pub fn clear_thumbnail_cache(app_handle: AppHandle) -> Result<(), String> {
     let cache_dir = app_handle
         .path()
-        .app_cache_dir()
+        .portable_cache_dir()
         .map_err(|e| e.to_string())?;
     let thumb_cache_dir = cache_dir.join("thumbnails");
 

@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -47,7 +48,7 @@ pub fn load(app_handle: &AppHandle) -> ImmichSettings {
 fn key_file(app_handle: &AppHandle) -> Result<PathBuf, String> {
     let dir = app_handle
         .path()
-        .app_data_dir()
+        .portable_data_dir()
         .map_err(|e| e.to_string())?;
     Ok(dir.join("immich-api-key"))
 }
@@ -55,7 +56,7 @@ fn key_file(app_handle: &AppHandle) -> Result<PathBuf, String> {
 pub fn default_cache_dir(app_handle: &AppHandle) -> Result<PathBuf, String> {
     let dir = app_handle
         .path()
-        .app_cache_dir()
+        .portable_cache_dir()
         .map_err(|e| e.to_string())?;
     Ok(dir.join("immich"))
 }

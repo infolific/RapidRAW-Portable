@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::fs;
@@ -303,9 +304,9 @@ struct StorageDirs {
 fn storage_dirs(app_handle: &AppHandle) -> Result<StorageDirs, String> {
     let path = app_handle.path();
     Ok(StorageDirs {
-        cache: path.app_cache_dir().map_err(|e| e.to_string())?,
-        data: path.app_data_dir().map_err(|e| e.to_string())?,
-        logs: path.app_log_dir().map_err(|e| e.to_string())?,
+        cache: path.portable_cache_dir().map_err(|e| e.to_string())?,
+        data: path.portable_data_dir().map_err(|e| e.to_string())?,
+        logs: path.portable_log_dir().map_err(|e| e.to_string())?,
     })
 }
 

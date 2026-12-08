@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
@@ -23,7 +24,7 @@ impl ExportRecords {
     pub fn load(app_handle: &tauri::AppHandle) -> Self {
         let file = app_handle
             .path()
-            .app_data_dir()
+            .portable_data_dir()
             .ok()
             .map(|dir| dir.join(RECORDS_FILE));
         Self {

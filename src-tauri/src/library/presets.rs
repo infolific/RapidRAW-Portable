@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use crate::app::settings::load_settings;
 use crate::app::state::AppState;
 use crate::decode::formats::is_raw_file;
@@ -505,7 +506,7 @@ pub struct PresetImportResult {
 fn get_presets_path(app_handle: &AppHandle) -> Result<std::path::PathBuf, String> {
     let presets_dir = app_handle
         .path()
-        .app_data_dir()
+        .portable_data_dir()
         .map_err(|e| e.to_string())?
         .join("presets");
 

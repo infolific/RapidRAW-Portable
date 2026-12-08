@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
@@ -206,7 +207,7 @@ pub struct RecentProject {
 fn projects_dir(app_handle: &AppHandle) -> Result<PathBuf, String> {
     Ok(app_handle
         .path()
-        .app_data_dir()
+        .portable_data_dir()
         .map_err(|e| e.to_string())?
         .join("video_projects"))
 }

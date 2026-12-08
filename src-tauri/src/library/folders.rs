@@ -1,3 +1,4 @@
+use crate::app::paths::PortablePaths;
 use crate::library::albums::sync_album_path_changes;
 use anyhow::Result;
 use rayon::prelude::*;
@@ -354,7 +355,7 @@ fn get_internal_library_root_path(app_handle: &AppHandle) -> Result<std::path::P
     {
         let library_dir = app_handle
             .path()
-            .app_data_dir()
+            .portable_data_dir()
             .map_err(|e| e.to_string())?
             .join("library");
 
